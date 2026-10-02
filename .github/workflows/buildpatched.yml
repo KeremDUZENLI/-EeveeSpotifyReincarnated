@@ -29,6 +29,8 @@ env:
 jobs:
   build:
     runs-on: macos-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -185,6 +187,15 @@ jobs:
         run: |
           chmod +x Tools/alt-icons.sh
           Tools/alt-icons.sh "$OUT_IPA"
+
+      - name: Create a Draft Release
+        if: ${{ inputs.ipa_url != '' }}
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: eevee-${{ github.run_number }}
+          name: EeveeSpotify (Run ${{ github.run_number }})
+          files: ${{ env.OUT_IPA }}
+          draft: true
 
       - name: Upload IPA artifact
         if: ${{ inputs.ipa_url != '' && (inputs.upload_method == 'artifacts' || inputs.upload_method == 'both') }}
